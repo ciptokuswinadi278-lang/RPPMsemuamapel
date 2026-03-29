@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RPPM Generator Fase D — Offline</title>
+<style>
+  :root {
+    --primary: #1a4b8c;
+    --primary-light: #2563b0;
+    --accent: #e8a020;
+    --bg: #f5f7fa;
+    --bg-card: #ffffff;
+    --border: #d1d9e0;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --radius: 10px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  .header { background: linear-gradient(135deg, #1a4b8c 0%, #2563b0 60%, #1e40af 100%); color: white; padding: 28px 32px 24px; position: relative; overflow: hidden; }
+  .header::before { content:''; position:absolute; right:-60px; top:-60px; width:220px; height:220px; border-radius:50%; background:rgba(255,255,255,0.06); }
+  .header h1 { font-size: 22px; font-weight: 700; }
+  .header p { font-size: 13px; opacity: 0.82; margin-top: 5px; }
+  .badge { display:inline-block; background:var(--accent); color:#7c3a00; font-size:11px; font-weight:700; padding:3px 10px; border-radius:20px; margin-bottom:10px; }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 28px 20px 60px; }
+
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 24px; margin-bottom: 20px; box-shadow: var(--shadow); }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--primary); margin-bottom: 16px; display:flex; align-items:center; gap:8px; }
+  .card-title .icon { width:28px; height:28px; background:#eff6ff; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:15px; }
+
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+  .form-row.triple { grid-template-columns:1fr 1fr 1fr; }
+  .form-row.single { grid-template-columns:1fr; }
+  @media(max-width:600px) { .form-row, .form-row.triple { grid-template-columns:1fr; } }
+  .form-group { display:flex; flex-direction:column; gap:5px; }
+  label { font-size:12px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; }
+  select, input, textarea { padding:9px 12px; border:1.5px solid var(--border); border-radius:7px; font-size:14px; font-family:inherit; color:var(--text); background:#f8fafc; transition:border .2s; outline:none; width:100%; }
+  select:focus, input:focus, textarea:focus { border-color:var(--primary-light); background:#fff; }
+  textarea { resize:vertical; min-height:70px; }
+
+  .info-box { background:#fffbeb; border:1px solid #fcd34d; border-radius:8px; padding:12px 16px; font-size:13px; color:#78350f; margin-bottom:16px; line-height:1.6; }
+  .info-box.blue { background:#eff6ff; border-color:#93c5fd; color:#1e3a5f; }
+  .info-box.green { background:#f0fdf4; border-color:#86efac; color:#14532d; }
+
+  .tabs { display:flex; gap:0; margin-bottom:16px; border-bottom:2px solid var(--border); overflow-x:auto; }
+  .tab { padding:9px 16px; font-size:13px; font-weight:600; cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-2px; color:var(--text-muted); transition:all .15s; white-space:nowrap; }
+  .tab.active { color:var(--primary); border-color:var(--primary); }
+  .tab-content { display:none; }
+  .tab-content.active { display:block; }
+
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+  .chip { padding:6px 12px; border-radius:20px; font-size:12px; font-weight:500; cursor:pointer; border:1.5px solid var(--border); background:#f8fafc; color:var(--text-muted); transition:all .15s; user-select:none; }
+  .chip:hover { border-color:var(--primary-light); color:var(--primary); }
+  .chip.active { background:#eff6ff; border-color:var(--primary); color:var(--primary); font-weight:700; }
+
+  .btn-primary { width:100%; padding:14px; background:linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color:white; border:none; border-radius:var(--radius); font-size:16px; font-weight:700; cursor:pointer; transition:transform .15s, box-shadow .15s; box-shadow:0 4px 14px rgba(26,75,140,0.3); margin-top:6px; }
+  .btn-primary:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(26,75,140,0.4); }
+  .btn-secondary { padding:9px 18px; border-radius:7px; font-size:14px; font-weight:600; cursor:pointer; border:1.5px solid var(--border); background:white; color:var(--text); transition:all .15s; font-family:inherit; }
+  .btn-secondary:hover { border-color:var(--primary); color:var(--primary); }
+  .btn-accent { padding:9px 18px; border-radius:7px; font-size:14px; font-weight:700; cursor:pointer; border:1.5px solid var(--primary); background:var(--primary); color:white; transition:all .15s; font-family:inherit; }
+  .btn-accent:hover { background:var(--primary-light); }
+
+  .pt-row { display:grid; grid-template-columns:110px 1fr 200px; gap:10px; align-items:center; padding:10px 0; border-bottom:1px solid #f1f5f9; }
+  .pt-row:last-child { border-bottom:none; }
+  .pt-label { font-size:12px; font-weight:700; color:var(--primary); }
+  .pt-select { font-size:12px; padding:6px 8px; border:1.5px solid var(--border); border-radius:6px; background:#f8fafc; color:var(--text); width:100%; }
+
+  .sintak-legend { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .sl-item { display:flex; align-items:center; gap:6px; font-size:12px; padding:5px 10px; border-radius:6px; }
+  .sl-badge { font-size:10px; font-weight:800; padding:2px 7px; border-radius:10px; }
+  .bkof-bg{background:#dbeafe;}.bkof-t{color:#1d4ed8;}
+  .mot-bg{background:#dcfce7;}.mot-t{color:#15803d;}
+  .jcot-bg{background:#fef9c3;}.jcot-t{color:#854d0e;}
+  .icot-bg{background:#fce7f3;}.icot-t{color:#9d174d;}
+  .lrt-bg{background:#f3e8ff;}.lrt-t{color:#6b21a8;}
+
+  .result-actions { display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+  .loading-bar { height:4px; background:linear-gradient(90deg, var(--primary), var(--accent), var(--primary)); background-size:200%; border-radius:3px; animation:loading 1.2s infinite; margin-bottom:12px; display:none; }
+  .loading-bar.active { display:block; }
+  @keyframes loading { 0%{background-position:0%} 100%{background-position:200%} }
+  #status-msg { font-size:13px; color:var(--text-muted); margin-top:8px; min-height:18px; }
+
+  /* RPPM DOC */
+  #rppm-output { background:#fff; border:1px solid #ccc; border-radius:8px; padding:32px 36px; font-family:'Times New Roman',Times,serif; font-size:12pt; line-height:1.5; color:#000; max-height:820px; overflow-y:auto; }
+  .rppm-kop { text-align:center; margin-bottom:18px; }
+  .rppm-kop h2 { font-size:14pt; font-weight:bold; text-decoration:underline; text-transform:uppercase; margin-bottom:6px; }
+  .rppm-identitas { width:100%; border-collapse:collapse; margin-bottom:20px; font-size:11pt; }
+  .rppm-identitas td { padding:3px 8px; vertical-align:top; }
+  .rppm-identitas td:first-child { font-weight:bold; width:200px; }
+  .rppm-identitas td:nth-child(2) { width:16px; text-align:center; }
+  .rppm-tbl { width:100%; border-collapse:collapse; margin-bottom:16px; font-size:11pt; }
+  .rppm-tbl td, .rppm-tbl th { border:1px solid #000; padding:6px 10px; vertical-align:top; }
+  .rppm-sec-header { background:#D6E3BC; font-weight:bold; text-align:center; font-size:11pt; text-decoration:underline; padding:7px 10px; }
+  .rppm-lbl { font-weight:bold; width:22%; background:#fff; vertical-align:top; }
+  .rppm-keg-header { background:#FDE9D9; font-weight:bold; text-align:center; font-size:11pt; padding:7px 10px; }
+  .rppm-inti-header { background:#D6E3BC; font-weight:bold; text-align:center; font-size:10pt; padding:5px 8px; }
+  .rppm-sintak { font-weight:bold; text-align:center; vertical-align:middle; font-size:10pt; background:#fffde7; }
+  .rppm-steps { margin:0; padding-left:16px; }
+  .rppm-steps li { margin-bottom:4px; line-height:1.55; }
+  .rppm-sub-lbl { font-weight:bold; width:22%; vertical-align:top; }
+  .rppm-ttd { width:100%; margin-top:24px; border-collapse:collapse; font-size:11pt; }
+  .rppm-ttd td { padding:4px 16px; vertical-align:top; width:50%; }
+  .rppm-pt-title { font-weight:bold; font-style:italic; padding:8px 10px; text-align:center; font-size:11pt; border:1px solid #000; background:#EEF2FF; }
+  .rppm-loading { text-align:center; padding:60px 20px; color:#64748b; font-family:'Segoe UI',sans-serif; font-size:14px; }
+  .rppm-loading .spinner { display:block; margin:0 auto 12px; width:32px; height:32px; border:3px solid #e2e8f0; border-top-color:var(--primary); border-radius:50%; animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="badge">📄 GENERATOR OFFLINE</div>
+  <h1>🎓 Tools Generator RPPM Fase D</h1>
+  <p>Rencana Pelaksanaan Pembelajaran Mendalam — Pedagogik Genre (BKoF · MoT · JCoT · ICoT · LRT) — Berjalan 100% Offline</p>
+</div>
+
+<div class="container">
+
+  <div class="info-box green" style="margin-bottom:20px;">
+    ✅ <strong>Mode Offline Penuh</strong> — RPPM dihasilkan langsung dari data form tanpa memerlukan internet maupun API Key. Hasil tersimpan otomatis dan bisa diunduh kapan saja.
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('form')">📝 Isi Data</div>
+    <div class="tab" onclick="switchTab('panduan')">🗺️ Panduan Genre</div>
+    <div class="tab" onclick="switchTab('hasil')">📄 Hasil RPPM</div>
+  </div>
+
+  <!-- TAB FORM -->
+  <div class="tab-content active" id="tab-form">
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🏫</span> Identitas Pembelajaran</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nama Sekolah</label>
+          <input type="text" id="nama_sekolah" value="SMP Negeri 1 Mojokerto">
+        </div>
+        <div class="form-group">
+          <label>Mata Pelajaran</label>
+          <select id="mapel">
+            <option value="">-- Pilih Mapel --</option>
+            <optgroup label="Bahasa & Sastra">
+              <option>Bahasa Indonesia</option><option>Bahasa Inggris</option><option>Bahasa Jawa / Bahasa Daerah</option>
+            </optgroup>
+            <optgroup label="MIPA">
+              <option>Matematika</option><option>IPA (Sains)</option><option>Fisika</option><option>Kimia</option><option>Biologi</option>
+            </optgroup>
+            <optgroup label="Ilmu Sosial">
+              <option>IPS (Ilmu Pengetahuan Sosial)</option><option>PPKn / Pendidikan Pancasila</option><option>Sejarah</option><option>Geografi</option><option>Ekonomi</option><option>Sosiologi</option>
+            </optgroup>
+            <optgroup label="Seni & Teknologi">
+              <option>Seni Budaya</option><option>Pendidikan Jasmani Olahraga dan Kesehatan (PJOK)</option><option>Informatika</option><option>Prakarya</option>
+            </optgroup>
+            <optgroup label="Agama">
+              <option>Pendidikan Agama Islam dan Budi Pekerti</option><option>Pendidikan Agama Kristen dan Budi Pekerti</option><option>Pendidikan Agama Katolik</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+      <div class="form-row triple">
+        <div class="form-group">
+          <label>Kelas</label>
+          <select id="kelas"><option>VII</option><option selected>VIII</option><option>IX</option></select>
+        </div>
+        <div class="form-group">
+          <label>Semester</label>
+          <select id="semester"><option>Ganjil</option><option selected>Genap</option></select>
+        </div>
+        <div class="form-group">
+          <label>Tahun Pelajaran</label>
+          <input type="text" id="tahun" value="2025/2026">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nama Guru &amp; Gelar</label>
+          <input type="text" id="guru" value="CIPTO KUSWINADI, S.Pd. M.M">
+        </div>
+        <div class="form-group">
+          <label>Alokasi Waktu <span style="color:#2563b0;font-weight:700;">(otomatis)</span></label>
+          <input type="text" id="alokasi" readonly style="background:#eff6ff;border-color:#93c5fd;color:#1e3a5f;font-weight:600;cursor:default;">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Kepala Sekolah &amp; Gelar</label>
+          <input type="text" id="kepsek" value="RIZKY ARNAWA, S.Psi">
+        </div>
+        <div class="form-group">
+          <label>NIP Guru</label>
+          <input type="text" id="nip_guru" placeholder="Contoh: 196904202000032001">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📚</span> Materi &amp; Tujuan</div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label>Judul Bab / Tema Utama</label>
+          <input type="text" id="judul_bab" placeholder="Contoh: Teks Prosedur / Persamaan Linear / Ekosistem">
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label>Tujuan Pembelajaran Umum</label>
+          <textarea id="tujuan" placeholder="Pada akhir pembelajaran bab ini, peserta didik dapat..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📅</span> Rencana Pertemuan &amp; Sintak Genre</div>
+      <div class="info-box blue">
+        <strong>Petunjuk:</strong> Isi nama subbab/topik setiap pertemuan dan pilih sintak yang sesuai. Klik <b>⚡ Generate RPPM</b> untuk menghasilkan dokumen lengkap secara offline.
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px;">
+        <div class="form-group">
+          <label>Jumlah Pertemuan</label>
+          <select id="jumlah_pertemuan">
+            <option value="1">1 Pertemuan</option><option value="2">2 Pertemuan</option><option value="3">3 Pertemuan</option><option value="4" selected>4 Pertemuan</option><option value="5">5 Pertemuan</option><option value="6">6 Pertemuan</option><option value="7">7 Pertemuan</option><option value="8">8 Pertemuan</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>JP per Pertemuan</label>
+          <select id="jp_per_pertemuan">
+            <option value="1">1 JP</option><option value="2" selected>2 JP</option><option value="3">3 JP</option><option value="4">4 JP</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Menit per JP</label>
+          <select id="menit_jp">
+            <option value="35">35 menit</option><option value="40" selected>40 menit</option><option value="45">45 menit</option><option value="50">50 menit</option>
+          </select>
+        </div>
+      </div>
+      <div id="alokasi_summary" style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:8px;padding:12px 16px;margin-bottom:14px;font-size:13px;color:#14532d;"></div>
+      <div class="sintak-legend" style="margin-bottom:12px;">
+        <div class="sl-item bkof-bg"><span class="sl-badge bkof-bg bkof-t">BKoF</span><span class="bkof-t">Membangun Pengetahuan</span></div>
+        <div class="sl-item mot-bg"><span class="sl-badge mot-bg mot-t">MoT</span><span class="mot-t">Menelaah Model</span></div>
+        <div class="sl-item jcot-bg"><span class="sl-badge jcot-bg jcot-t">JCoT</span><span class="jcot-t">Konstruksi Bersama</span></div>
+        <div class="sl-item icot-bg"><span class="sl-badge icot-bg icot-t">ICoT</span><span class="icot-t">Konstruksi Mandiri</span></div>
+        <div class="sl-item lrt-bg"><span class="sl-badge lrt-bg lrt-t">LRT</span><span class="lrt-t">Menghubungkan</span></div>
+      </div>
+      <div id="pertemuan_container"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">✨</span> Kerangka Pedagogik (3M)</div>
+      <div class="chips" id="chips_3m">
+        <div class="chip active" data-v="Mindful Learning">🧘 Mindful Learning</div>
+        <div class="chip active" data-v="Meaningful Learning">💡 Meaningful Learning</div>
+        <div class="chip active" data-v="Joyful Learning">🎉 Joyful Learning</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🌟</span> Dimensi Profil Lulusan</div>
+      <div class="chips" id="chips_profil">
+        <div class="chip active" data-v="Beriman dan Bertakwa kepada Tuhan YME">🙏 Beriman &amp; Bertakwa</div>
+        <div class="chip active" data-v="Penalaran Kritis">🔍 Penalaran Kritis</div>
+        <div class="chip active" data-v="Kreativitas">🎨 Kreativitas</div>
+        <div class="chip active" data-v="Kolaborasi">🤝 Kolaborasi</div>
+        <div class="chip active" data-v="Kemandirian">💪 Kemandirian</div>
+        <div class="chip" data-v="Komunikasi">📢 Komunikasi</div>
+        <div class="chip" data-v="Kebhinekaan Global">🌏 Kebhinekaan Global</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📊</span> Asesmen &amp; Media</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Jenis Asesmen</label>
+          <div class="chips" id="chips_asesmen">
+            <div class="chip active" data-v="Formatif">Formatif</div>
+            <div class="chip active" data-v="Sumatif">Sumatif</div>
+            <div class="chip" data-v="Portofolio">Portofolio</div>
+            <div class="chip" data-v="Proyek">Proyek</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Model Pembelajaran</label>
+          <select id="model">
+            <option>Discovery Learning</option>
+            <option>Problem Based Learning (PBL)</option>
+            <option>Project Based Learning (PjBL)</option>
+            <option>Inquiry Learning</option>
+            <option>Cooperative Learning</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Media Pembelajaran</label>
+          <textarea id="media" rows="2">LKPD, PPT interaktif, Video pembelajaran, Buku Siswa</textarea>
+        </div>
+        <div class="form-group">
+          <label>Sumber Belajar</label>
+          <textarea id="sumber" rows="2">Buku Siswa Kemdikbud, Perpustakaan Sekolah</textarea>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="buatRPPM()">⚡ Generate RPPM (Offline)</button>
+    <div id="status-msg"></div>
+  </div>
+
+  <!-- TAB PANDUAN -->
+  <div class="tab-content" id="tab-panduan">
+    <div class="card">
+      <div class="card-title"><span class="icon">🗺️</span> Panduan Struktur RPPM — Pedagogik Genre</div>
+      <div class="info-box">
+        <strong>Format Kegiatan Inti:</strong> Tabel 4 kolom wajib: <strong>Pengalaman Belajar | Sintak | Alokasi | Kegiatan Pembelajaran</strong>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <tr style="background:#1a4b8c;color:white;"><th style="padding:8px 10px;text-align:left;" colspan="2">SINTAK PEDAGOGIK GENRE</th></tr>
+        <tr><td style="padding:8px 10px;border:1px solid #dde3eb;font-weight:700;color:#1d4ed8;width:120px;">BKoF</td><td style="padding:8px 10px;border:1px solid #dde3eb;">Building Knowledge of Field — Membangun pengetahuan latar, konteks, dan kosakata kunci bersama guru</td></tr>
+        <tr style="background:#f8fafc;"><td style="padding:8px 10px;border:1px solid #dde3eb;font-weight:700;color:#15803d;">MoT</td><td style="padding:8px 10px;border:1px solid #dde3eb;">Modelling of Text — Menelaah dan menganalisis teks/contoh/model secara mendalam</td></tr>
+        <tr><td style="padding:8px 10px;border:1px solid #dde3eb;font-weight:700;color:#854d0e;">JCoT</td><td style="padding:8px 10px;border:1px solid #dde3eb;">Joint Construction — Mengonstruksi/berlatih secara terbimbing bersama guru dan kelompok</td></tr>
+        <tr style="background:#f8fafc;"><td style="padding:8px 10px;border:1px solid #dde3eb;font-weight:700;color:#9d174d;">ICoT</td><td style="padding:8px 10px;border:1px solid #dde3eb;">Independent Construction — Memproduksi/mengerjakan secara mandiri tanpa bimbingan langsung</td></tr>
+        <tr><td style="padding:8px 10px;border:1px solid #dde3eb;font-weight:700;color:#6b21a8;">LRT</td><td style="padding:8px 10px;border:1px solid #dde3eb;">Linking Related Texts — Menghubungkan dengan konteks lain, kehidupan nyata, atau lintas disiplin</td></tr>
+      </table>
+      <div class="info-box green" style="margin-top:16px;">
+        <strong>Struktur Setiap Pertemuan:</strong><br><br>
+        <b>Kegiatan Awal</b> (±10%): Pembukaan · Orientasi Bermakna (pertanyaan pemantik) · Apersepsi · Motivasi<br><br>
+        <b>Kegiatan Inti</b> (±80%): Tabel 4 kolom dengan sintak yang dipilih, minimal 8 langkah kegiatan<br><br>
+        <b>Kegiatan Penutup</b> (±10%): Umpan Balik · Simpulan Bersama · Rencana Pertemuan Berikutnya
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB HASIL -->
+  <div class="tab-content" id="tab-hasil">
+    <div class="card">
+      <div class="card-title"><span class="icon">📄</span> Hasil RPPM — Format Matriks Dokumen</div>
+      <div class="loading-bar" id="loading_bar"></div>
+      <div id="rppm-output">
+        <div class="rppm-loading">
+          <span class="spinner"></span>
+          Isi form lalu tekan <strong>⚡ Generate RPPM</strong> untuk menghasilkan dokumen.
+        </div>
+      </div>
+      <div id="rppm-save-info" style="display:none;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:9px 14px;margin-top:10px;font-size:13px;color:#14532d;"></div>
+      <div class="result-actions" style="margin-top:10px;">
+        <button class="btn-accent" onclick="exportWord()">📝 Unduh Word (.doc)</button>
+        <button class="btn-accent" style="background:#dc2626;border-color:#dc2626;" onclick="exportPDF()">📄 Simpan PDF</button>
+        <button class="btn-accent" style="background:#15803d;border-color:#15803d;" onclick="salinTeks()">📋 Salin Teks</button>
+        <button class="btn-secondary" onclick="muatRPPMTersimpan()">📂 Muat Tersimpan</button>
+        <button class="btn-secondary" onclick="resetAll()">🔄 Buat Baru</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// DATA SINTAK PER MAPEL
+// ═══════════════════════════════════════════════════════════
+const SINTAK_MAPEL = {
+  'Bahasa Indonesia': [
+    { id:'bkof', kode:'BKoF', pengalaman:'Membangun Konteks dan Pengetahuan',
+      keg: ['Guru menampilkan contoh teks yang relevan dengan kehidupan siswa dan meminta siswa mengamatinya.',
+            'Siswa membaca teks secara cermat, mencatat kata-kata baru yang belum dipahami.',
+            'Guru dan siswa mendiskusikan konteks sosial, tujuan komunikatif, dan nilai budaya teks.',
+            'Siswa mencatat kosakata kunci beserta artinya dalam buku catatan.',
+            'Guru mengajukan pertanyaan pemantik: "Pernahkah kalian menemukan teks seperti ini dalam kehidupan sehari-hari?"',
+            'Siswa mendiskusikan pengalaman mereka berkaitan dengan topik teks secara berpasangan.',
+            'Kelas berbagi hasil diskusi berpasangan, guru merangkum dan memperkuat pemahaman.',
+            'Siswa mengidentifikasi struktur umum teks menggunakan LKPD yang disediakan guru.',
+            '***Tindak Lanjut:*** Siswa membawa satu contoh teks serupa dari rumah untuk dibahas pada pertemuan berikutnya.'] },
+    { id:'mot',  kode:'MoT', pengalaman:'Menelaah dan Menganalisis Model Teks',
+      keg: ['Guru menyajikan teks model yang telah dipilih sebagai acuan genre pembelajaran.',
+            'Siswa membaca teks model secara mandiri, menggarisbawahi bagian yang dianggap penting.',
+            'Guru memandu analisis struktur generik teks: orientasi, komplikasi, resolusi (atau sesuai genre).',
+            'Siswa mengisi LKPD analisis teks: mengidentifikasi struktur, fitur bahasa, dan tujuan komunikatif.',
+            'Guru menjelaskan ciri kebahasaan khas genre tersebut dengan contoh dari teks model.',
+            'Siswa mendiskusikan hasil analisis bersama pasangannya dan saling memberikan masukan.',
+            'Beberapa pasangan mempresentasikan hasil analisis mereka di depan kelas.',
+            'Guru memberikan klarifikasi dan penguatan atas hasil analisis siswa.',
+            '***Tindak Lanjut:*** Siswa menganalisis satu teks lain sejenis di rumah menggunakan format LKPD yang sama.'] },
+    { id:'jcot', kode:'JCoT', pengalaman:'Mengonstruksi Teks Secara Kolaboratif',
+      keg: ['Guru menjelaskan tahapan konstruksi teks bersama yang akan dilakukan hari ini.',
+            'Siswa dibagi ke dalam kelompok beranggotakan 4 orang dengan peran yang berbeda.',
+            'Guru dan siswa bersama-sama menentukan topik, tujuan, dan sasaran pembaca teks yang akan dibuat.',
+            'Setiap kelompok melakukan curah gagasan (brainstorming) isi teks pada kertas plano.',
+            'Guru memfasilitasi penulisan bersama dengan memandu pilihan kata, kalimat, dan struktur.',
+            'Kelompok menyusun draf teks sesuai struktur genre yang telah dipelajari.',
+            'Setiap kelompok membacakan draf mereka; kelompok lain memberikan umpan balik konstruktif.',
+            'Siswa merevisi draf teks berdasarkan masukan yang diterima dari kelompok lain.',
+            '***Tindak Lanjut:*** Setiap kelompok menyempurnakan draf teks untuk dipresentasikan pada pertemuan berikutnya.'] },
+    { id:'icot', kode:'ICoT', pengalaman:'Memproduksi Teks Secara Mandiri',
+      keg: ['Guru menjelaskan tugas produksi teks mandiri beserta rubrik penilaian yang akan digunakan.',
+            'Siswa memilih topik secara mandiri sesuai minat dan pengalaman pribadi mereka.',
+            'Siswa membuat kerangka tulisan (outline) mencakup struktur genre yang telah dipelajari.',
+            'Siswa menulis draf teks secara mandiri dengan memperhatikan struktur dan ciri kebahasaan.',
+            'Siswa membaca ulang tulisan mereka dan melakukan penyuntingan mandiri (ejaan, tanda baca, pilihan kata).',
+            'Beberapa siswa (sukarela) membacakan hasil karya mereka di depan kelas.',
+            'Kelas memberikan apresiasi dan umpan balik positif terhadap karya yang dibacakan.',
+            'Guru memberikan komentar umum tentang kualitas karya yang dihasilkan hari ini.',
+            '***Tindak Lanjut:*** Siswa menyusun karya final yang sudah direvisi untuk dikumpulkan pada pertemuan berikutnya.'] },
+    { id:'lrt',  kode:'LRT', pengalaman:'Menghubungkan Teks dengan Konteks Lain',
+      keg: ['Guru menyajikan dua atau tiga teks dari konteks/media yang berbeda namun genre sama.',
+            'Siswa membandingkan teks-teks tersebut: persamaan dan perbedaan struktur serta gaya bahasa.',
+            'Siswa mengisi tabel perbandingan teks pada LKPD yang telah disiapkan guru.',
+            'Diskusi kelas: bagaimana konteks sosial dan pembaca berbeda mempengaruhi pilihan bahasa?',
+            'Siswa mengevaluasi efektivitas masing-masing teks untuk konteks dan tujuan yang berbeda.',
+            'Siswa menulis refleksi singkat: apa yang mereka pelajari dari membandingkan berbagai teks?',
+            'Beberapa siswa berbagi refleksi mereka dan mendiskusikannya bersama kelas.',
+            'Guru menyimpulkan perbedaan dan persamaan penggunaan genre dalam konteks sosial yang beragam.',
+            '***Tindak Lanjut:*** Siswa mengumpulkan dua contoh teks sejenis dari media berbeda untuk portofolio pembelajaran.'] },
+  ],
+  'Bahasa Inggris': [
+    { id:'bkof', kode:'BKoF', pengalaman:'Building Topic Knowledge and Context',
+      keg: ['Teacher presents an authentic text/video related to students daily life to activate prior knowledge.',
+            'Students scan the text and highlight unfamiliar words or expressions.',
+            'Teacher guides vocabulary building: key terms, collocations, and expressions related to the topic.',
+            'Students discuss in pairs: "What do you already know about this topic?"',
+            'Class shares ideas; teacher records key concepts on the board and builds a concept map.',
+            'Teacher explains the communicative purpose and social context of the genre.',
+            'Students complete a KWL chart (Know - Want to know - Learned) in their notebooks.',
+            'Teacher addresses students questions and clarifies misconceptions about the topic.',
+            '***Follow-up:*** Students find one real-life example of this text type and bring it next meeting.'] },
+    { id:'mot',  kode:'MoT', pengalaman:'Analysing and Deconstructing Model Texts',
+      keg: ['Teacher distributes the model text and asks students to read it independently.',
+            'Students identify and label the schematic structure of the model text.',
+            'Teacher explains generic structure step-by-step with questions to check understanding.',
+            'Students analyze linguistic features: tense, conjunctions, vocabulary choices, and sentence patterns.',
+            'Pairs compare their analysis and discuss any differences in interpretation.',
+            'Class discussion: how does the language support the communicative purpose of the text?',
+            'Students complete the text analysis worksheet (LKPD) with guidance from the teacher.',
+            'Teacher provides explicit feedback and clarification on the structural analysis.',
+            '***Follow-up:*** Students analyze another similar text at home using the same framework.'] },
+    { id:'jcot', kode:'JCoT', pengalaman:'Constructing Texts Collaboratively',
+      keg: ['Teacher reviews the model text structure before starting the joint construction activity.',
+            'Students are grouped into teams of 4; each member is assigned a specific writing role.',
+            'Class decides on the topic, audience, and purpose of the text to be constructed together.',
+            'Groups brainstorm ideas and organize them according to the generic structure on a draft sheet.',
+            'Teacher facilitates the writing process, prompting appropriate language choices.',
+            'Groups write their draft text, applying the structural and linguistic features studied.',
+            'Each group presents their draft; other groups provide structured peer feedback.',
+            'Groups revise their drafts based on the feedback received from peers and teacher.',
+            '***Follow-up:*** Each group finalizes their text for presentation in the next meeting.'] },
+    { id:'icot', kode:'ICoT', pengalaman:'Producing Texts Independently',
+      keg: ['Teacher explains the independent writing task and shares the assessment rubric with students.',
+            'Students select their own topic based on personal interest and experience.',
+            'Students create a writing plan/outline following the genre structure independently.',
+            'Students write their first draft, applying the language features studied throughout the unit.',
+            'Students self-edit their writing: check grammar, spelling, coherence, and word choice.',
+            'Volunteer students read their texts aloud; class responds with appreciation.',
+            'Teacher provides general feedback focusing on strengths and areas for improvement.',
+            'Students reflect on their writing process: what was challenging, what went well?',
+            '***Follow-up:*** Students submit the revised final draft with a self-assessment checklist.'] },
+    { id:'lrt',  kode:'LRT', pengalaman:'Linking and Evaluating Related Texts',
+      keg: ['Teacher presents two or three texts of the same genre from different contexts or media.',
+            'Students compare texts: similarities and differences in structure, language, and purpose.',
+            'Students complete a comparison chart on their worksheets with evidence from the texts.',
+            'Discussion: how does the audience and context affect language choices in each text?',
+            'Students evaluate the effectiveness of each text for its specific purpose and audience.',
+            'Students write a short critical reflection: lessons learned from comparing different texts.',
+            'Selected students share their reflections and discuss their critical perspectives.',
+            'Teacher synthesizes key learning points about how genre varies across different contexts.',
+            '***Follow-up:*** Students collect two similar texts from different media for their portfolio.'] },
+  ],
+};
+
+// Template sintak generik untuk mapel lain
+function buatSintakGenerik(mapel) {
+  const label = {
+    bkof: { kode:'BKoF', pengalaman:'Membangun Pengetahuan dan Konteks' },
+    mot:  { kode:'MoT',  pengalaman:'Menelaah Contoh dan Model' },
+    jcot: { kode:'JCoT', pengalaman:'Latihan dan Konstruksi Terbimbing' },
+    icot: { kode:'ICoT', pengalaman:'Produksi dan Karya Mandiri' },
+    lrt:  { kode:'LRT',  pengalaman:'Menghubungkan dan Mengaplikasikan' },
+  };
+
+  // Variasi kegiatan per mapel-kelompok
+  const isIPA  = ['Matematika','IPA (Sains)','Fisika','Kimia','Biologi'].includes(mapel);
+  const isIPS  = ['IPS (Ilmu Pengetahuan Sosial)','PPKn / Pendidikan Pancasila','Sejarah','Geografi','Ekonomi','Sosiologi'].includes(mapel);
+  const isSeni = ['Seni Budaya','Pendidikan Jasmani Olahraga dan Kesehatan (PJOK)','Prakarya'].includes(mapel);
+  const isIT   = ['Informatika'].includes(mapel);
+  const isAgm  = ['Pendidikan Agama Islam dan Budi Pekerti','Pendidikan Agama Kristen dan Budi Pekerti','Pendidikan Agama Katolik'].includes(mapel);
+
+  const KEGIATAN = {
+    bkof: isIPA ? [
+      'Guru menampilkan fenomena alam/masalah nyata yang berkaitan dengan materi untuk memancing rasa ingin tahu siswa.',
+      'Siswa mengamati fenomena dan mengemukakan pertanyaan-pertanyaan yang muncul secara spontan.',
+      'Guru mengaktifkan pengetahuan prasyarat melalui tanya jawab interaktif dengan seluruh kelas.',
+      'Siswa mengerjakan soal diagnostik singkat untuk mengukur pemahaman awal mereka.',
+      'Guru membangun konsep dasar secara bertahap menggunakan gambar, diagram, atau video demonstrasi.',
+      'Siswa mencatat konsep-konsep kunci beserta definisinya dalam buku catatan mereka.',
+      'Diskusi kelas tentang relevansi materi dengan kehidupan sehari-hari dan aplikasi teknologi.',
+      'Guru memperkuat pemahaman konseptual dengan pertanyaan-pertanyaan kritis yang menantang.',
+      '***Tindak Lanjut:*** Siswa membaca ringkasan materi dan menjawab pertanyaan refleksi di buku catatan.'
+    ] : isIPS ? [
+      'Guru menyajikan kasus atau peristiwa aktual yang berkaitan dengan materi sebagai pemantik diskusi.',
+      'Siswa membaca artikel/berita pendek dan mengidentifikasi isu utama yang dibahas.',
+      'Guru membangun latar pengetahuan sosial melalui diskusi tanya jawab interaktif.',
+      'Siswa mengidentifikasi konsep-konsep kunci yang relevan dengan isu yang dipelajari.',
+      'Kelas mendiskusikan relevansi materi dengan kehidupan masyarakat dan lingkungan sekitar.',
+      'Siswa mencatat poin-poin penting dalam peta konsep sederhana di buku catatan mereka.',
+      'Guru menghubungkan materi dengan isu lokal, nasional, dan global yang relevan.',
+      'Tanya jawab kritis: mengapa memahami isu ini penting bagi kehidupan sebagai warga negara?',
+      '***Tindak Lanjut:*** Siswa mencari satu berita/artikel terkait materi untuk dibawa pada pertemuan berikutnya.'
+    ] : isSeni ? [
+      'Guru menampilkan karya/produk/gerakan model yang berkualitas dan relevan dengan materi.',
+      'Siswa mengamati dengan seksama dan mencatat hal-hal yang menarik dari karya yang ditampilkan.',
+      'Guru menjelaskan konteks penciptaan, teknik yang digunakan, dan nilai estetika karya.',
+      'Siswa mendiskusikan kesan dan pengalaman estetis mereka secara berpasangan.',
+      'Guru membangun apresiasi dan motivasi untuk berkarya melalui contoh-contoh yang menginspirasi.',
+      'Siswa mengidentifikasi elemen-elemen utama yang akan dipelajari dalam materi hari ini.',
+      'Demonstrasi singkat oleh guru tentang teknik dasar yang akan digunakan.',
+      'Siswa mencatat langkah-langkah teknik dasar dengan gambar/sketsa di buku catatan.',
+      '***Tindak Lanjut:*** Siswa mengamati contoh karya sejenis di lingkungan sekitar atau melalui internet.'
+    ] : isAgm ? [
+      'Guru membuka dengan doa dan mengajak siswa merenungkan makna materi bagi kehidupan rohani.',
+      'Guru menyajikan teks keagamaan, kisah teladan, atau fenomena spiritual yang relevan.',
+      'Siswa membaca teks keagamaan secara khusyuk dan merenungkan maknanya.',
+      'Guru membangun pengetahuan dasar tentang konsep keagamaan yang akan dipelajari.',
+      'Siswa mengidentifikasi nilai-nilai moral dan spiritual yang terkandung dalam teks.',
+      'Diskusi kelas tentang relevansi ajaran dengan kehidupan sehari-hari siswa.',
+      'Guru menghubungkan materi dengan pengalaman rohani dan kebiasaan beribadah siswa.',
+      'Siswa mencatat hal-hal penting dan pertanyaan reflektif dalam buku catatan rohani mereka.',
+      '***Tindak Lanjut:*** Siswa membaca teks keagamaan terkait dan menulis refleksi singkat di buku harian.'
+    ] : [
+      'Guru menyajikan stimulus berupa gambar, video, atau kasus nyata untuk memancing minat belajar.',
+      'Siswa mengamati stimulus dan mengungkapkan pendapat awal mereka tentang topik.',
+      'Guru mengaktifkan pengetahuan awal siswa melalui pertanyaan terbuka yang mendorong berpikir.',
+      'Siswa mendiskusikan apa yang sudah mereka ketahui tentang topik secara berpasangan.',
+      'Guru membangun pengetahuan prasyarat yang diperlukan untuk memahami materi baru.',
+      'Siswa mencatat konsep-konsep kunci beserta contohnya dalam buku catatan.',
+      'Guru menjelaskan relevansi materi dengan kehidupan nyata dan tujuan pembelajaran.',
+      'Tanya jawab interaktif untuk memastikan kesiapan belajar seluruh siswa.',
+      '***Tindak Lanjut:*** Siswa membaca materi terkait di buku siswa halaman yang ditentukan guru.'
+    ],
+
+    mot: isIPA ? [
+      'Guru menampilkan contoh soal, prosedur percobaan, atau model matematis yang akan dianalisis.',
+      'Siswa mengamati contoh secara seksama dan mencatat langkah-langkah penyelesaian yang digunakan.',
+      'Guru menjelaskan prosedur/algoritma langkah demi langkah sambil meminta siswa mengikuti.',
+      'Siswa mengidentifikasi pola, prinsip, atau hukum yang mendasari penyelesaian masalah.',
+      'Guru meminta siswa menjelaskan kembali prosedur dengan kata-kata mereka sendiri.',
+      'Siswa mengerjakan contoh kedua secara paralel dengan bimbingan guru.',
+      'Diskusi: mengapa langkah ini dilakukan? Apa yang terjadi jika langkahnya diubah?',
+      'Siswa mencatat prosedur dan rumus kunci dalam format yang terstruktur di buku catatan.',
+      '***Tindak Lanjut:*** Siswa mengerjakan satu latihan soal sejenis di rumah sebagai persiapan latihan bersama.'
+    ] : isIPS ? [
+      'Guru menyajikan sumber data, peta tematik, dokumen, atau teks sejarah untuk ditelaah.',
+      'Siswa membaca/mengamati sumber secara kritis dan mencatat informasi penting.',
+      'Guru memandu analisis sumber: siapa pembuatnya, apa tujuannya, untuk siapa?',
+      'Siswa mengidentifikasi fakta, opini, interpretasi, dan bias yang ada dalam sumber.',
+      'Diskusi: bagaimana cara membaca sumber ini secara kritis sebagai bukti sejarah/sosial?',
+      'Siswa mengisi lembar analisis sumber pada LKPD yang disiapkan guru.',
+      'Guru membandingkan dua atau lebih sumber yang berbeda perspektifnya.',
+      'Siswa mendiskusikan persamaan dan perbedaan interpretasi dari berbagai sumber.',
+      '***Tindak Lanjut:*** Siswa menemukan satu sumber data lain tentang topik yang sama untuk dianalisis.'
+    ] : isSeni ? [
+      'Guru menampilkan karya contoh dan memandu proses pengamatan yang terstruktur.',
+      'Siswa mengamati detail teknis: bahan, alat, teknik, komposisi, dan elemen artistik.',
+      'Guru mendemonstrasikan teknik secara langsung langkah demi langkah di depan kelas.',
+      'Siswa mencatat teknik dan langkah-langkah yang didemonstrasikan dalam buku catatan.',
+      'Guru menjelaskan prinsip-prinsip estetis yang digunakan dalam karya contoh.',
+      'Siswa mengidentifikasi unsur-unsur karya menggunakan lembar pengamatan pada LKPD.',
+      'Diskusi: apa yang membuat karya ini efektif dan berkualitas?',
+      'Guru menjawab pertanyaan siswa tentang teknik dan menunjukkan variasi yang mungkin.',
+      '***Tindak Lanjut:*** Siswa mengamati teknik yang sama pada karya lain dan mencatat perbedaannya.'
+    ] : isAgm ? [
+      'Guru menyajikan teks Al-Quran/Alkitab/Kitab Suci dan memandu pembacaan yang khidmat.',
+      'Siswa membaca teks keagamaan dan mencatat kata/frasa kunci yang perlu dipahami.',
+      'Guru menjelaskan konteks historis, makna harfiah, dan tafsir/interpretasi teks.',
+      'Siswa mengidentifikasi nilai-nilai dan ajaran yang terkandung dalam teks keagamaan.',
+      'Guru menceritakan kisah keteladanan tokoh yang relevan dengan materi pembelajaran.',
+      'Siswa mendiskusikan hikmah dan pelajaran yang dapat dipetik dari kisah tersebut.',
+      'Guru menghubungkan teks keagamaan dengan situasi kehidupan nyata masa kini.',
+      'Siswa mencatat nilai-nilai dan komitmen personal dalam buku catatan rohani.',
+      '***Tindak Lanjut:*** Siswa menghafal ayat/doa terkait dan menulis refleksi penerapannya.'
+    ] : [
+      'Guru menyajikan contoh atau model berkualitas yang sesuai dengan materi yang dipelajari.',
+      'Siswa mengamati contoh secara cermat dan mengidentifikasi fitur-fitur pentingnya.',
+      'Guru memandu analisis: apa saja komponen utama, bagaimana strukturnya, apa tujuannya?',
+      'Siswa mencatat hasil analisis mereka secara terstruktur pada LKPD yang disiapkan.',
+      'Diskusi kelas tentang mengapa contoh ini dianggap berkualitas atau efektif.',
+      'Guru membandingkan contoh yang baik dengan yang kurang baik untuk mempertajam pemahaman.',
+      'Siswa mengidentifikasi kriteria kualitas yang akan mereka terapkan dalam pekerjaan sendiri.',
+      'Guru menjawab pertanyaan dan memberikan klarifikasi tentang hal-hal yang belum dipahami.',
+      '***Tindak Lanjut:*** Siswa mencari contoh lain dan menganalisisnya menggunakan kriteria yang sama.'
+    ],
+
+    jcot: isIPA ? [
+      'Guru menjelaskan prosedur kegiatan latihan/praktikum terbimbing yang akan dilakukan.',
+      'Siswa dibagi menjadi kelompok kecil (3-4 orang); alat dan bahan dibagikan sesuai kebutuhan.',
+      'Guru mendemonstrasikan langkah pertama praktikum/latihan sebelum siswa mulai bekerja.',
+      'Kelompok mengerjakan soal/praktikum bersama dengan panduan guru yang berkeliling.',
+      'Siswa mendiskusikan strategi, langkah penyelesaian, dan interpretasi hasil bersama kelompok.',
+      'Guru memfasilitasi diskusi dengan pertanyaan-pertanyaan yang mengarahkan pemikiran kritis.',
+      'Setiap kelompok mempresentasikan hasil pekerjaan mereka kepada kelas untuk dikritisi.',
+      'Kelompok lain memberikan tanggapan dan pertanyaan konstruktif terhadap presentasi.',
+      '***Tindak Lanjut:*** Setiap siswa mengerjakan latihan soal/laporan individu sebagai tindak lanjut latihan bersama.'
+    ] : isIPS ? [
+      'Guru menjelaskan kasus atau isu yang akan dianalisis bersama dalam kelompok.',
+      'Siswa dibagi ke dalam kelompok dengan peran berbeda (peneliti, analis, juru bicara, pencatat).',
+      'Kelompok mengumpulkan data/fakta yang relevan dari sumber yang disediakan guru.',
+      'Siswa mendiskusikan berbagai perspektif dan sudut pandang tentang isu yang dikaji.',
+      'Guru memfasilitasi dengan pertanyaan kritis yang mendorong analisis lebih mendalam.',
+      'Kelompok merumuskan kesimpulan dan rekomendasi solusi berdasarkan data dan diskusi.',
+      'Setiap kelompok mempresentasikan hasil inkuiri mereka kepada seluruh kelas.',
+      'Kelas mendiskusikan perbedaan kesimpulan antar kelompok dan mengapa perbedaan itu terjadi.',
+      '***Tindak Lanjut:*** Setiap siswa menulis analisis individu tentang isu tersebut berdasarkan hasil diskusi kelompok.'
+    ] : isSeni ? [
+      'Guru menjelaskan proyek/karya yang akan dibuat bersama dalam kelompok hari ini.',
+      'Siswa dibagi ke dalam kelompok dengan pembagian peran yang jelas dan setara.',
+      'Kelompok merancang konsep karya/produk bersama berdasarkan tema yang ditentukan guru.',
+      'Guru memberikan bimbingan teknis kepada setiap kelompok secara bergiliran.',
+      'Kelompok mulai mengerjakan karya/produk dengan menerapkan teknik yang telah dipelajari.',
+      'Guru berkeliling, memberikan arahan teknis, dan mendorong kreativitas kelompok.',
+      'Kelompok saling mengunjungi dan memberikan umpan balik konstruktif terhadap karya.',
+      'Setiap kelompok mempresentasikan karya mereka beserta proses pembuatannya.',
+      '***Tindak Lanjut:*** Setiap siswa menyempurnakan bagian tugasnya untuk menghasilkan produk kelompok final.'
+    ] : isAgm ? [
+      'Guru menjelaskan diskusi/praktik keagamaan yang akan dilakukan bersama hari ini.',
+      'Siswa dibagi dalam kelompok kecil untuk mendiskusikan tema keagamaan yang ditugaskan.',
+      'Kelompok mendiskusikan pemahaman, pengalaman, dan penghayatan mereka tentang tema.',
+      'Guru memfasilitasi diskusi, memastikan semua siswa berpartisipasi dengan hormat.',
+      'Kelompok bersama mempraktikkan ibadah/doa/adab yang dipelajari dengan bimbingan guru.',
+      'Guru memberikan koreksi dan penguatan atas praktik yang dilakukan kelompok.',
+      'Setiap kelompok berbagi hasil diskusi dan praktik mereka kepada kelas.',
+      'Kelas merefleksikan bersama makna dan hikmah dari kegiatan yang dilakukan.',
+      '***Tindak Lanjut:*** Setiap siswa menerapkan hasil pembelajaran dalam kegiatan ibadah/amaliah sehari-hari.'
+    ] : [
+      'Guru menjelaskan tugas kolaboratif yang akan dikerjakan bersama hari ini.',
+      'Siswa dibagi ke dalam kelompok kecil (3-4 orang) dengan pembagian peran yang jelas.',
+      'Kelompok mendiskusikan dan merencanakan pendekatan penyelesaian tugas bersama.',
+      'Guru memfasilitasi proses kerja kelompok dengan bimbingan dan pertanyaan terarah.',
+      'Siswa mengerjakan tugas secara kolaboratif, saling berbagi ide dan pengetahuan.',
+      'Guru berkeliling untuk memberikan bantuan dan memastikan semua anggota terlibat aktif.',
+      'Setiap kelompok mempresentasikan hasil kerja mereka kepada seluruh kelas.',
+      'Kelas memberikan umpan balik konstruktif; guru menambahkan penguatan dan klarifikasi.',
+      '***Tindak Lanjut:*** Setiap siswa mengerjakan tugas mandiri yang mengaplikasikan hasil kerja kelompok.'
+    ],
+
+    icot: isIPA ? [
+      'Guru menjelaskan tugas mandiri beserta rubrik penilaian yang akan digunakan.',
+      'Siswa mengerjakan soal/tugas secara mandiri tanpa bantuan teman atau guru.',
+      'Siswa menerapkan konsep, prosedur, dan strategi yang telah dipelajari dalam menyelesaikan tugas.',
+      'Siswa memeriksa kembali jawaban/karya mereka sebelum dikumpulkan atau dipresentasikan.',
+      'Beberapa siswa (sukarela atau ditunjuk) mempresentasikan solusi mereka di depan kelas.',
+      'Kelas mendiskusikan berbagai cara penyelesaian yang berbeda untuk masalah yang sama.',
+      'Guru memberikan penguatan terhadap solusi yang benar dan meluruskan kesalahan konsep.',
+      'Siswa merefleksikan proses berpikir mereka: strategi apa yang berhasil atau tidak?',
+      '***Tindak Lanjut:*** Siswa mengerjakan soal latihan tambahan atau laporan praktikum di rumah.'
+    ] : isIPS ? [
+      'Guru menjelaskan tugas analisis mandiri beserta kriteria penilaian yang akan digunakan.',
+      'Siswa memilih isu/kasus yang akan dianalisis secara mandiri sesuai minat mereka.',
+      'Siswa mengumpulkan data dan fakta dari sumber yang relevan dan terpercaya.',
+      'Siswa menganalisis isu menggunakan kerangka konseptual yang telah dipelajari.',
+      'Siswa menyusun argumen yang didukung data dan disajikan secara logis dan sistematis.',
+      'Beberapa siswa mempresentasikan hasil analisis mereka kepada kelas.',
+      'Kelas memberikan pertanyaan dan tanggapan kritis terhadap presentasi.',
+      'Guru memberikan umpan balik terhadap kualitas argumen dan penggunaan data.',
+      '***Tindak Lanjut:*** Siswa menyusun laporan/esai final yang telah direvisi untuk dikumpulkan.'
+    ] : isSeni ? [
+      'Guru menjelaskan tugas berkarya mandiri beserta rubrik penilaian yang transparan.',
+      'Siswa mengembangkan konsep karya sendiri berdasarkan tema atau topik yang ditentukan.',
+      'Siswa memilih bahan, alat, dan teknik yang akan digunakan secara mandiri.',
+      'Siswa mulai mengerjakan karya secara mandiri dengan menerapkan teknik yang dipelajari.',
+      'Guru berkeliling untuk mengamati proses berkarya dan memberikan dorongan motivasi.',
+      'Siswa mempresentasikan karya mereka beserta penjelasan konsep dan proses kreatifnya.',
+      'Kelas memberikan apresiasi dan umpan balik konstruktif terhadap karya yang dipresentasikan.',
+      'Guru menilai karya menggunakan rubrik dan memberikan komentar tertulis yang membangun.',
+      '***Tindak Lanjut:*** Siswa menyempurnakan karya berdasarkan masukan untuk dipamerkan atau dikumpulkan.'
+    ] : isAgm ? [
+      'Guru menjelaskan tugas ekspresi/pengamalan nilai keagamaan yang akan dilakukan mandiri.',
+      'Siswa merencanakan cara mereka akan mengekspresikan atau menerapkan nilai yang dipelajari.',
+      'Siswa mengerjakan tugas: menulis refleksi, membuat karya, atau mempraktikkan ibadah mandiri.',
+      'Siswa memaknai pengalaman pribadi mereka dalam mengamalkan ajaran agama sehari-hari.',
+      'Beberapa siswa berbagi pengalaman dan refleksi mereka kepada kelas dengan penuh hormat.',
+      'Kelas mendengarkan dengan seksama dan memberikan tanggapan yang positif dan menghormati.',
+      'Guru memberikan umpan balik spiritual dan penguatan atas pengalaman yang dibagikan.',
+      'Siswa menulis komitmen pribadi untuk menerapkan nilai yang dipelajari dalam kehidupan.',
+      '***Tindak Lanjut:*** Siswa melaksanakan komitmen dan mencatat pengalaman penerapan nilai di jurnal rohani.'
+    ] : [
+      'Guru menjelaskan tugas mandiri beserta kriteria penilaian yang akan digunakan.',
+      'Siswa merencanakan pendekatan penyelesaian tugas secara mandiri di kertas rencana kerja.',
+      'Siswa mengerjakan tugas secara mandiri menerapkan pengetahuan dan keterampilan yang dimiliki.',
+      'Siswa memeriksa kembali pekerjaan mereka dan melakukan perbaikan sebelum dipresentasikan.',
+      'Beberapa siswa mempresentasikan hasil kerja mandiri mereka kepada seluruh kelas.',
+      'Kelas memberikan umpan balik konstruktif terhadap presentasi yang disampaikan.',
+      'Guru memberikan penilaian dan komentar yang membangun terhadap hasil kerja siswa.',
+      'Siswa merefleksikan proses pengerjaan: apa yang berhasil dan apa yang perlu ditingkatkan?',
+      '***Tindak Lanjut:*** Siswa menyempurnakan karya/laporan dan mengumpulkannya pada pertemuan berikutnya.'
+    ],
+
+    lrt: isIPA ? [
+      'Guru menyajikan masalah baru yang menghubungkan konsep yang dipelajari dengan konteks berbeda.',
+      'Siswa mengidentifikasi konsep-konsep yang perlu diterapkan untuk menyelesaikan masalah baru.',
+      'Siswa mendiskusikan dalam kelompok: bagaimana cara mengaplikasikan konsep pada situasi ini?',
+      'Kelompok menyajikan solusi dan strategi yang mereka gunakan kepada kelas.',
+      'Guru menunjukkan aplikasi nyata konsep dalam teknologi, industri, atau kehidupan sehari-hari.',
+      'Siswa mengidentifikasi persamaan dan perbedaan antara masalah baru dengan yang sudah dipelajari.',
+      'Diskusi kelas: konsep apa lagi yang berkaitan dengan materi ini di bidang ilmu lain?',
+      'Siswa membuat peta konsep yang menghubungkan materi baru dengan pengetahuan yang sudah ada.',
+      '***Tindak Lanjut:*** Siswa mencari satu penerapan nyata konsep dalam kehidupan dan menuliskan analisisnya.'
+    ] : isIPS ? [
+      'Guru menyajikan isu lokal dan menghubungkannya dengan konteks nasional dan global.',
+      'Siswa mengidentifikasi persamaan dan perbedaan antara isu lokal dan global yang dibahas.',
+      'Kelompok menganalisis bagaimana dinamika global mempengaruhi situasi lokal yang dipelajari.',
+      'Siswa mengevaluasi kebijakan yang ada dan menyusun rekomendasi alternatif yang beralasan.',
+      'Diskusi: apa peran warga negara dalam merespons isu ini di tingkat lokal dan global?',
+      'Siswa menghubungkan materi dengan mata pelajaran lain (geografi, ekonomi, sejarah).',
+      'Guru memandu refleksi: apa nilai-nilai kebangsaan yang relevan dengan isu ini?',
+      'Siswa membuat visualisasi koneksi: peta pikiran yang menghubungkan isu lokal-nasional-global.',
+      '***Tindak Lanjut:*** Siswa menulis esai pendek tentang peran pemuda dalam merespons isu yang dipelajari.'
+    ] : isSeni ? [
+      'Guru menyajikan karya-karya dari berbagai budaya, periode waktu, dan gaya yang berbeda.',
+      'Siswa membandingkan karya-karya tersebut: apa persamaan dan perbedaannya?',
+      'Diskusi: bagaimana konteks budaya dan sejarah mempengaruhi gaya dan teknik berkarya?',
+      'Siswa mengidentifikasi pengaruh tradisi budaya lokal dalam perkembangan seni kontemporer.',
+      'Guru menunjukkan bagaimana seniman modern mengembangkan dan melampaui tradisi.',
+      'Siswa berefleksi: bagaimana karya mereka berhubungan dengan tradisi dan perkembangan seni?',
+      'Kelompok mendiskusikan relevansi seni dengan isu-isu sosial dan budaya masa kini.',
+      'Siswa membuat karya singkat yang mengintegrasikan elemen tradisi dengan ekspresi kontemporer.',
+      '***Tindak Lanjut:*** Siswa mengunjungi pameran/pertunjukan seni dan menulis ulasan kritis singkat.'
+    ] : isAgm ? [
+      'Guru menyajikan isu kontemporer dan meminta siswa menganalisisnya dari perspektif agama.',
+      'Siswa mengidentifikasi nilai-nilai dan prinsip agama yang relevan dengan isu tersebut.',
+      'Diskusi: bagaimana ajaran agama memberikan panduan dalam menghadapi tantangan zaman?',
+      'Siswa membandingkan sikap agama dengan perspektif lain terhadap isu yang dibahas.',
+      'Guru menghubungkan nilai-nilai agama dengan semangat toleransi dan moderasi beragama.',
+      'Siswa mendiskusikan cara menerapkan nilai agama dalam konteks kehidupan modern yang plural.',
+      'Kelompok menyusun rencana aksi nyata: bagaimana menerapkan nilai ini di sekolah/keluarga?',
+      'Siswa berbagi rencana aksi dan mendapatkan dukungan dari teman-teman sekelas.',
+      '***Tindak Lanjut:*** Siswa melaksanakan satu aksi nyata berbasis nilai agama dan melaporkan hasilnya.'
+    ] : [
+      'Guru menyajikan situasi atau konteks baru yang mengharuskan siswa menerapkan pengetahuan.',
+      'Siswa mengidentifikasi pengetahuan dan keterampilan yang relevan dari materi yang sudah dipelajari.',
+      'Kelompok mendiskusikan cara menghubungkan dan menerapkan konsep dalam konteks baru.',
+      'Siswa menyelesaikan tugas aplikasi yang mengintegrasikan beberapa konsep yang telah dipelajari.',
+      'Guru memandu diskusi tentang perluasan konsep ke bidang atau situasi lain yang relevan.',
+      'Siswa mengidentifikasi keterkaitan materi dengan mata pelajaran lain atau kehidupan sehari-hari.',
+      'Kelas mendiskusikan implikasi dan dampak pengetahuan ini dalam konteks yang lebih luas.',
+      'Siswa membuat ringkasan koneksi: peta pikiran yang menghubungkan konsep dengan konteks lain.',
+      '***Tindak Lanjut:*** Siswa membuat proyek mini yang mengaplikasikan konsep dalam konteks kehidupan nyata.'
+    ],
+  };
+
+  return [
+    { id:'bkof', kode:label.bkof.kode, pengalaman:label.bkof.pengalaman, keg: KEGIATAN.bkof },
+    { id:'mot',  kode:label.mot.kode,  pengalaman:label.mot.pengalaman,  keg: KEGIATAN.mot  },
+    { id:'jcot', kode:label.jcot.kode, pengalaman:label.jcot.pengalaman, keg: KEGIATAN.jcot },
+    { id:'icot', kode:label.icot.kode, pengalaman:label.icot.pengalaman, keg: KEGIATAN.icot },
+    { id:'lrt',  kode:label.lrt.kode,  pengalaman:label.lrt.pengalaman,  keg: KEGIATAN.lrt  },
+  ];
+}
+
+function getSintak(mapel) {
+  if (SINTAK_MAPEL[mapel]) return SINTAK_MAPEL[mapel];
+  return buatSintakGenerik(mapel);
+}
+
+// ═══════════════════════════════════════════════════════════
+// STATE & HELPERS
+// ═══════════════════════════════════════════════════════════
+let pts = [
+  { sub:'Membangun Pengetahuan Awal', s:'bkof' },
+  { sub:'Menelaah Contoh / Model',    s:'mot'  },
+  { sub:'Latihan Terbimbing',         s:'jcot' },
+  { sub:'Produksi / Karya Mandiri',   s:'icot' },
+];
+let rppmData = null;
+
+function escHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function fmt(s) {
+  return escHtml(s).replace(/\*\*\*(.+?)\*\*\*/g,'<strong>$1</strong>');
+}
+function fmtM(s) { return fmt(s).replace(/\n/g,'<br>'); }
+function mkUl(arr) {
+  if (!Array.isArray(arr)||!arr.length) return '—';
+  return '<ul class="rppm-steps">'+arr.map(x=>'<li>'+fmt(x)+'</li>').join('')+'</ul>';
+}
+function chipsVal(id) {
+  return [...document.querySelectorAll('#'+id+' .chip.active')].map(c=>c.dataset.v);
+}
+
+// ═══════════════════════════════════════════════════════════
+// TABS & CHIP TOGGLE
+// ═══════════════════════════════════════════════════════════
+const TAB_NAMES = ['form','panduan','hasil'];
+function switchTab(n) {
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',TAB_NAMES[i]===n));
+  document.querySelectorAll('.tab-content').forEach((t,i)=>t.classList.toggle('active',TAB_NAMES[i]===n));
+}
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('chip')) e.target.classList.toggle('active');
+});
+
+// ═══════════════════════════════════════════════════════════
+// ALOKASI & PERTEMUAN
+// ═══════════════════════════════════════════════════════════
+function syncAlokasi() {
+  const jml   = parseInt(document.getElementById('jumlah_pertemuan').value)||4;
+  const jp    = parseInt(document.getElementById('jp_per_pertemuan').value)||2;
+  const menit = parseInt(document.getElementById('menit_jp').value)||40;
+  const totalM = jml*jp*menit;
+  const jam    = Math.floor(totalM/60);
+  const sisa   = totalM%60;
+  const alok   = `${jml} Pertemuan (${jp} x ${menit} menit per pertemuan)`;
+  document.getElementById('alokasi').value = alok;
+  const jamTeks = jam>0 ? `${jam} jam${sisa>0?' '+sisa+' menit':''}` : `${totalM} menit`;
+  const el = document.getElementById('alokasi_summary');
+  if(el) el.innerHTML = `✅ <strong>${jml} pertemuan</strong> × <strong>${jp} JP</strong> × <strong>${menit} menit/JP</strong> = <strong>${jml*jp} JP total</strong> (±${jamTeks})`;
+  syncPertemuanRows(jml);
+}
+
+function syncPertemuanRows(jml) {
+  const sintak = getSintak(document.getElementById('mapel').value);
+  while (pts.length < jml) { const i=pts.length%5; pts.push({sub:sintak[i].pengalaman,s:sintak[i].id}); }
+  while (pts.length > jml) pts.pop();
+  renderPts();
+}
+
+function renderPts() {
+  const sintak = getSintak(document.getElementById('mapel').value);
+  const jp     = parseInt(document.getElementById('jp_per_pertemuan').value)||2;
+  const menit  = parseInt(document.getElementById('menit_jp').value)||40;
+  const c = document.getElementById('pertemuan_container');
+  c.innerHTML = '';
+  pts.forEach((p,i) => {
+    const row = document.createElement('div');
+    row.className = 'pt-row';
+    const opts = sintak.map(s=>`<option value="${s.id}"${p.s===s.id?' selected':''}>${s.kode} — ${s.pengalaman}</option>`).join('');
+    row.innerHTML = `
+      <span class="pt-label">Pertemuan ${i+1}<span style="display:block;font-size:10px;font-weight:500;color:#64748b;">${jp}×${menit} mnt</span></span>
+      <input type="text" value="${escHtml(p.sub)}" placeholder="Nama subbab/topik..." style="font-size:13px;padding:7px 10px;" onchange="pts[${i}].sub=this.value">
+      <select class="pt-select" onchange="pts[${i}].s=this.value">${opts}</select>`;
+    c.appendChild(row);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// GENERATOR KONTEN RPPM LOKAL (TANPA AI / API)
+// ═══════════════════════════════════════════════════════════
+function buatKontenIdentifikasi(mapel, kelas, judul) {
+  const isIPA  = ['Matematika','IPA (Sains)','Fisika','Kimia','Biologi'].includes(mapel);
+  const isBhs  = ['Bahasa Indonesia','Bahasa Inggris','Bahasa Jawa / Bahasa Daerah'].includes(mapel);
+  const isIPS  = ['IPS (Ilmu Pengetahuan Sosial)','PPKn / Pendidikan Pancasila','Sejarah','Geografi','Ekonomi','Sosiologi'].includes(mapel);
+
+  return {
+    peserta_didik: {
+      pengetahuan_awal: `Peserta didik Kelas ${kelas} umumnya telah memiliki pengetahuan dasar ${mapel} dari materi sebelumnya dan pengalaman belajar sehari-hari yang relevan dengan "${judul}".`,
+      keterampilan_dasar: `Siswa telah memiliki keterampilan dasar ${isBhs?'membaca, menyimak, dan berkomunikasi':isIPA?'observasi, analisis data, dan berpikir logis':isIPS?'membaca peta, menganalisis data sosial, dan berpikir kritis':'mengamati, mencatat, dan berdiskusi'} yang akan menjadi fondasi pembelajaran.`,
+      kesulitan_mungkin: `Kesulitan yang mungkin muncul antara lain: memahami konsep abstrak dalam "${judul}", menghubungkan materi dengan konteks nyata, serta mengelola waktu saat mengerjakan tugas mandiri.`,
+      pemahaman_dimiliki: `Peserta didik memiliki pengalaman sehari-hari yang berkaitan dengan "${judul}" dari lingkungan keluarga, sekolah, dan masyarakat yang dapat dijadikan titik tolak pembelajaran bermakna.`,
+    },
+    materi_pembelajaran: {
+      jenis_pengetahuan: `Materi "${judul}" mencakup pengetahuan konseptual (pemahaman konsep dan prinsip), pengetahuan prosedural (langkah-langkah dan teknik), serta pengetahuan metakognitif (strategi belajar efektif).`,
+      relevansi_kehidupan: `Materi ini sangat relevan karena ${isBhs?'kemampuan literasi teks dibutuhkan dalam komunikasi sehari-hari dan dunia kerja':isIPA?'konsep sains terapan ditemukan dalam fenomena alam dan teknologi di sekitar siswa':isIPS?'pemahaman isu sosial membantu siswa menjadi warga negara yang kritis dan bertanggung jawab':'keterampilan yang dipelajari dapat diterapkan langsung dalam kehidupan nyata'}.`,
+      tingkat_kesulitan: `Materi disusun secara bertahap dari konsep dasar yang mudah dipahami menuju aplikasi kompleks, dengan perhatian pada keberagaman kemampuan dan gaya belajar peserta didik.`,
+      struktur_materi: `Pembelajaran diawali dengan membangun konteks (BKoF), menelaah model (MoT), berlatih bersama (JCoT), menghasilkan karya mandiri (ICoT), dan menghubungkan dengan konteks lebih luas (LRT).`,
+      integrasi_nilai: `Materi mengintegrasikan nilai-nilai karakter seperti rasa ingin tahu, disiplin, tanggung jawab, kerja sama, dan semangat untuk terus belajar dalam setiap kegiatan pembelajaran.`,
+    },
+  };
+}
+
+function buatKontenDesain(mapel, kelas, judul, pts_arr, sintak, profil, tigaM) {
+  const profilArr = profil.split(', ');
+  const tigaMArr  = tigaM.split(', ');
+  const topikList = pts_arr.map((p,i)=>`Pertemuan ${i+1}: ${p.sub||sintak[i%5].pengalaman}`);
+
+  const tujuanList = pts_arr.map((p,i)=>{
+    const s = sintak.find(x=>x.id===p.s)||sintak[0];
+    return {
+      pertemuan: i+1,
+      subbab: p.sub||s.pengalaman,
+      tujuan: [
+        `Peserta didik dapat memahami konsep dasar "${p.sub||s.pengalaman}" melalui kegiatan ${s.pengalaman.toLowerCase()}.`,
+        `Peserta didik dapat menerapkan pengetahuan "${p.sub||s.pengalaman}" dalam konteks yang relevan dengan kehidupan nyata.`,
+      ]
+    };
+  });
+
+  return {
+    capaian_pembelajaran: `Pada akhir Fase D (Kelas VII-IX), peserta didik ${mapel} mampu: memahami konsep-konsep esensial ${mapel} dan menggunakannya untuk memecahkan masalah; mengomunikasikan pemahaman secara lisan dan tertulis dengan bahasa yang tepat; berkolaborasi dalam kegiatan inkuiri dan proyek; serta mengembangkan sikap ilmiah, kritis, dan kreatif dalam menghadapi tantangan kehidupan.`,
+    tujuan_pembelajaran: tujuanList,
+    topik_pembelajaran: topikList,
+    kerangka_pembelajaran: tigaMArr.map(m=>({
+      praktik: m,
+      uraian: m.includes('Mindful')?`Guru memandu siswa untuk hadir secara penuh dalam proses belajar ${mapel}, memperhatikan setiap langkah pembelajaran dengan kesadaran dan fokus yang tinggi.`
+             :m.includes('Meaningful')?`Pembelajaran ${mapel} dikaitkan secara eksplisit dengan pengalaman nyata siswa, sehingga setiap konsep terasa bermakna dan relevan bagi kehidupan.`
+             :`Suasana kelas yang menyenangkan diciptakan melalui variasi kegiatan, humor edukatif, dan penghargaan atas setiap usaha dan kemajuan siswa.`
+    })),
+    kemitraan: {
+      sekolah: `Guru berkolaborasi dengan guru ${mapel} lain untuk perencanaan pembelajaran, memanfaatkan perpustakaan sekolah sebagai sumber belajar, dan menggunakan laboratorium yang tersedia.`,
+      luar_sekolah: `Pembelajaran diperkaya dengan referensi dari komunitas, lembaga, atau sumber eksternal yang relevan dengan materi "${judul}".`,
+      orang_tua: `Orang tua diinformasikan tentang materi dan tujuan pembelajaran melalui buku penghubung, sehingga dapat mendukung belajar mandiri siswa di rumah.`,
+    },
+    lingkungan: {
+      fisik: `Kelas ditata dengan meja kelompok, sudut pajang karya siswa, dan pojok referensi yang mendukung pembelajaran aktif dan kolaboratif.`,
+      virtual: `Pemanfaatan platform digital seperti Google Classroom atau WhatsApp Grup untuk berbagi materi, tugas, dan umpan balik antara guru dan siswa.`,
+      budaya: `Guru membangun iklim kelas yang positif: setiap siswa dihargai kontribusinya, kesalahan dipandang sebagai bagian dari proses belajar, dan keberanian bertanya dirayakan.`,
+    },
+    digital: [
+      'YouTube Edukasi — youtube.com/education (video pembelajaran interaktif)',
+      'Quiziz — quiziz.com (kuis interaktif formatif)',
+      'Canva Edu — canva.com/education (pembuatan presentasi dan infografis)',
+      'Google Forms — forms.google.com (pengumpulan tugas dan asesmen)',
+    ],
+    profil_lulusan: profilArr.slice(0,4).map(d=>({
+      dimensi: d,
+      uraian: `Pembelajaran "${judul}" mengembangkan dimensi ${d} melalui kegiatan yang menantang siswa untuk berpikir mendalam, berkolaborasi, dan merefleksikan nilai-nilai yang terkandung dalam materi.`
+    })),
+  };
+}
+
+function buatKontenPertemuan(pt, idx, sintak, mapel, judul, jp, menit, r3_tujuan) {
+  const s   = sintak.find(x=>x.id===pt.s)||sintak[0];
+  const sub = pt.sub||s.pengalaman;
+  const tot = jp*menit;
+  const awal_mnt = Math.round(tot*0.125);
+  const inti_mnt = Math.round(tot*0.75);
+  const penutup_mnt = tot - awal_mnt - inti_mnt;
+  const ptNum = idx+1;
+
+  // Pertanyaan pemantik unik per pertemuan
+  const pemantik = [
+    `Pernahkah kalian mengalami situasi di mana pengetahuan tentang "${sub}" sangat berguna? Ceritakan pengalaman tersebut!`,
+    `Menurut kalian, mengapa "${sub}" penting untuk dipelajari dalam kehidupan sehari-hari?`,
+    `Jika kalian bisa merancang cara belajar "${sub}" yang ideal, seperti apa yang kalian bayangkan?`,
+    `Apa yang paling kalian ingin temukan atau buktikan setelah mempelajari "${sub}" hari ini?`,
+    `Bagaimana pengetahuan tentang "${sub}" dapat membantu kalian menyelesaikan masalah nyata di sekitar kalian?`,
+    `Apa tantangan terbesar yang kalian bayangkan saat mempelajari "${sub}"? Bagaimana cara mengatasinya?`,
+    `Jika "${sub}" adalah sebuah perjalanan, di mana titik awal dan tujuan akhirnya?`,
+    `Apa hubungan antara "${sub}" dengan hal-hal yang sudah kalian pelajari sebelumnya?`,
+  ][idx % 8];
+
+  const apersepsi = [
+    `Guru menghubungkan materi "${sub}" dengan materi pertemuan sebelumnya dan pengalaman belajar siswa yang telah lalu.`,
+    `Guru mengulas sekilas pembelajaran sebelumnya melalui pertanyaan singkat untuk mengaktifkan memori siswa.`,
+    `Siswa diminta menyebutkan tiga hal yang sudah mereka ingat dari pertemuan sebelumnya berkaitan dengan ${mapel}.`,
+    `Guru mengaitkan "${sub}" dengan contoh nyata yang ditemui siswa dalam kehidupan sehari-hari di rumah atau lingkungan.`,
+  ][idx % 4];
+
+  const motivasi = [
+    `Guru menyampaikan bahwa memahami "${sub}" akan membuka wawasan baru yang berguna bagi masa depan siswa dalam karier maupun kehidupan sosial.`,
+    `Guru berbagi cerita inspiratif tentang bagaimana orang sukses menggunakan pengetahuan serupa "${sub}" dalam pekerjaan atau kehidupan nyata mereka.`,
+    `Guru menampilkan fakta menarik tentang "${sub}" yang mengejutkan dan memancing rasa ingin tahu siswa untuk belajar lebih dalam.`,
+    `Guru menegaskan bahwa hari ini siswa akan mencapai kemampuan baru yang konkret dan terasa dalam kehidupan sehari-hari mereka.`,
+  ][idx % 4];
+
+  const rencana_berikut = idx < 10 ?
+    `Guru menyampaikan bahwa pertemuan berikutnya akan membahas "${pts[idx+1]?.sub||'materi lanjutan'}" dengan pendekatan yang lebih menantang dan menarik.` :
+    `Guru menyampaikan bahwa pertemuan berikutnya akan dilaksanakan asesmen sumatif sebagai bukti capaian belajar selama satu bab.`;
+
+  return {
+    nomor: ptNum,
+    subbab: sub,
+    alokasi: `${jp} x ${menit} menit`,
+    alokasi_awal: `${awal_mnt} menit`,
+    alokasi_inti: `${inti_mnt} menit`,
+    alokasi_penutup: `${penutup_mnt} menit`,
+    sintak_kode: s.kode,
+    pengalaman_belajar: s.pengalaman,
+    kegiatan_awal: {
+      pembukaan: `Guru mengucapkan salam pembuka, mengajak seluruh siswa berdoa bersama, melakukan presensi kehadiran, dan memastikan kesiapan belajar setiap siswa (${awal_mnt} menit).`,
+      orientasi_bermakna: pemantik,
+      apersepsi: apersepsi,
+      motivasi: motivasi,
+    },
+    kegiatan_inti: s.keg || [
+      `Guru memulai kegiatan inti dengan tahap ${s.pengalaman}.`,
+      'Siswa mengamati dan menganalisis materi yang disajikan guru.',
+      'Siswa berdiskusi dalam kelompok tentang temuan mereka.',
+      'Guru memberikan bimbingan dan menjawab pertanyaan siswa.',
+      'Siswa mengerjakan tugas pada LKPD yang disiapkan.',
+      'Beberapa siswa mempresentasikan hasil kerja mereka.',
+      'Kelas memberikan umpan balik dan tanggapan.',
+      'Guru memberikan penguatan dan klarifikasi.',
+      '***Tindak Lanjut:*** Siswa mengerjakan tugas lanjutan di rumah.'
+    ],
+    kegiatan_penutup: {
+      umpan_balik: `Guru memberikan apresiasi atas partisipasi dan usaha seluruh siswa, lalu memberikan umpan balik umum tentang kualitas pemahaman dan kinerja siswa dalam kegiatan hari ini (${penutup_mnt} menit).`,
+      menyimpulkan: `Guru dan siswa bersama-sama menyimpulkan materi "${sub}" yang telah dipelajari, menegaskan poin-poin kunci, dan mengaitkannya dengan tujuan pembelajaran yang telah ditetapkan.`,
+      rencana_selanjutnya: rencana_berikut,
+    },
+  };
+}
+
+function buatKontenAsesmen(mapel, judul, asesmenArr) {
+  return {
+    diagnostik: `Asesmen diagnostik dilakukan melalui kuis lisan atau tertulis singkat di awal pembelajaran untuk mengukur pengetahuan awal siswa tentang "${judul}". Hasil digunakan guru untuk menyesuaikan strategi dan kecepatan pembelajaran.`,
+    formatif: `Asesmen formatif dilakukan sepanjang proses pembelajaran melalui: (1) observasi partisipasi diskusi, (2) penilaian LKPD dan tugas terstruktur, (3) presentasi kelompok. Rubrik mencakup aspek: Pemahaman Konsep (1-4), Keterampilan Proses (1-4), Partisipasi & Kolaborasi (1-4).`,
+    sumatif: `Asesmen sumatif dilakukan di akhir bab "${judul}" melalui tes tertulis (pilihan ganda + uraian) dan/atau penilaian produk/unjuk kerja. Kriteria: ketuntasan konsep (40%), aplikasi (35%), komunikasi (25%). KKM: 75.`,
+    observasi_sikap: `Lembar observasi sikap mencakup dimensi Profil Lulusan: Kemandirian (bekerja tanpa ketergantungan berlebihan), Kolaborasi (berkontribusi aktif dalam kelompok), Penalaran Kritis (mengajukan pertanyaan dan argumen berdasar fakta). Skala: Mulai Berkembang / Berkembang / Sangat Berkembang.`,
+  };
+}
+
+// ═══════════════════════════════════════════════════════════
+// MAIN GENERATE (OFFLINE, TANPA API)
+// ═══════════════════════════════════════════════════════════
+function buatRPPM() {
+  const mapelEl = document.getElementById('mapel');
+  const judulEl = document.getElementById('judul_bab');
+  if (!mapelEl.value) { alert('Pilih Mata Pelajaran terlebih dahulu!'); return; }
+  if (!judulEl.value.trim()) { alert('Isi Judul Bab/Tema terlebih dahulu!'); return; }
+
+  const mapel   = mapelEl.value;
+  const judul   = judulEl.value.trim();
+  const sekolah = document.getElementById('nama_sekolah').value||'';
+  const kelas   = document.getElementById('kelas').value;
+  const sem     = document.getElementById('semester').value;
+  const tahun   = document.getElementById('tahun').value;
+  const guru    = document.getElementById('guru').value||'[Nama Guru]';
+  const kepsek  = document.getElementById('kepsek').value||'[Kepala Sekolah]';
+  const nipGuru = document.getElementById('nip_guru').value||'[NIP]';
+  const alokasi = document.getElementById('alokasi').value;
+  const jp      = parseInt(document.getElementById('jp_per_pertemuan').value)||2;
+  const menit   = parseInt(document.getElementById('menit_jp').value)||40;
+  const sintak  = getSintak(mapel);
+  const profil  = chipsVal('chips_profil').join(', ');
+  const tigaM   = chipsVal('chips_3m').join(', ');
+  const asmn    = chipsVal('chips_asesmen');
+
+  switchTab('hasil');
+  const bar = document.getElementById('loading_bar');
+  bar.classList.add('active');
+  document.getElementById('status-msg').textContent = '⏳ Menyusun dokumen RPPM...';
+
+  // Generate semua konten secara sinkron (offline)
+  setTimeout(() => {
+    try {
+      const iden = buatKontenIdentifikasi(mapel, kelas, judul);
+      const desain = buatKontenDesain(mapel, kelas, judul, pts, sintak, profil, tigaM);
+      const pertemuanArr = pts.map((p,i) =>
+        buatKontenPertemuan(p, i, sintak, mapel, judul, jp, menit, desain.tujuan_pembelajaran)
+      );
+      const asesmen = buatKontenAsesmen(mapel, judul, asmn);
+
+      rppmData = {
+        identifikasi: { ...iden, profil_lulusan: desain.profil_lulusan },
+        desain: desain,
+        pertemuan: pertemuanArr,
+        asesmen: asesmen,
+      };
+
+      bar.classList.remove('active');
+      document.getElementById('status-msg').textContent = '✅ RPPM berhasil dibuat!';
+
+      renderMatriks(rppmData, { mapel, sekolah, kelas, sem, tahun, guru, kepsek, nipGuru, alokasi, sintak, judul });
+
+      const metaToSave = { mapel, sekolah, kelas, sem, tahun, guru, kepsek, nipGuru, alokasi, judul };
+      simpanRPPMLokal(rppmData, metaToSave, document.getElementById('rppm-output').innerHTML);
+
+    } catch(err) {
+      bar.classList.remove('active');
+      document.getElementById('status-msg').textContent = '❌ Terjadi kesalahan: ' + err.message;
+      console.error(err);
+    }
+  }, 300);
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER MATRIKS HTML
+// ═══════════════════════════════════════════════════════════
+function renderMatriks(d, meta) {
+  const { mapel, sekolah, kelas, sem, tahun, guru, kepsek, nipGuru, alokasi, sintak, judul } = meta;
+  const out = document.getElementById('rppm-output');
+
+  function lookupSintak(kode) {
+    return sintak.find(x=>x.kode===kode||x.id===String(kode).toLowerCase())||sintak[0];
+  }
+
+  let h = '';
+  h += '<div class="rppm-kop"><h2>Rencana Pelaksanaan Pembelajaran Mendalam</h2></div>';
+
+  // Identitas
+  h += '<table class="rppm-identitas">';
+  [['Sekolah',sekolah],['Mata Pelajaran',mapel],['Kelas / Semester',kelas+' / '+sem],
+   ['Alokasi Waktu',alokasi],['Tahun Pelajaran',tahun]].forEach(([l,v])=>{
+    h += `<tr><td><b>${escHtml(l)}</b></td><td>:</td><td>${escHtml(v)}</td></tr>`;
+  });
+  h += '</table>';
+
+  // IDENTIFIKASI
+  const iden = d.identifikasi||{};
+  const pd   = iden.peserta_didik||{};
+  const mp   = iden.materi_pembelajaran||{};
+  const pl   = Array.isArray(iden.profil_lulusan)?iden.profil_lulusan:[];
+
+  h += '<table class="rppm-tbl">';
+  h += '<tr><td class="rppm-sec-header" colspan="2">IDENTIFIKASI</td></tr>';
+  h += '<tr><td class="rppm-lbl">1.&nbsp;Peserta Didik</td><td>'
+    + '<b>Pengetahuan Awal:</b> '+fmt(pd.pengetahuan_awal)+'<br><br>'
+    + '<b>Keterampilan Dasar:</b> '+fmt(pd.keterampilan_dasar)+'<br><br>'
+    + '<b>Kesulitan yang Mungkin Muncul:</b> '+fmt(pd.kesulitan_mungkin)+'<br><br>'
+    + '<b>Pemahaman yang Sudah Dimiliki:</b> '+fmt(pd.pemahaman_dimiliki)+'</td></tr>';
+  h += '<tr><td class="rppm-lbl">2.&nbsp;Materi Pembelajaran</td><td>'
+    + '<b>Jenis Pengetahuan:</b> '+fmt(mp.jenis_pengetahuan)+'<br><br>'
+    + '<b>Relevansi Kehidupan Nyata:</b> '+fmt(mp.relevansi_kehidupan)+'<br><br>'
+    + '<b>Tingkat Kesulitan:</b> '+fmt(mp.tingkat_kesulitan)+'<br><br>'
+    + '<b>Struktur Materi:</b> '+fmt(mp.struktur_materi)+'<br><br>'
+    + '<b>Integrasi Nilai dan Karakter:</b> '+fmt(mp.integrasi_nilai)+'</td></tr>';
+  h += '<tr><td class="rppm-lbl">3.&nbsp;Dimensi Profil Lulusan</td><td>'
+    + (pl.length?pl.map(p=>'<b>'+fmt(p.dimensi||'')+':</b> '+fmt(p.uraian||'')).join('<br><br>'):'—')
+    + '</td></tr></table>';
+
+  // DESAIN PEMBELAJARAN
+  const ds    = d.desain||{};
+  const tp    = Array.isArray(ds.tujuan_pembelajaran)?ds.tujuan_pembelajaran:[];
+  const topik = Array.isArray(ds.topik_pembelajaran)?ds.topik_pembelajaran:[];
+  const krgk  = Array.isArray(ds.kerangka_pembelajaran)?ds.kerangka_pembelajaran:[];
+  const km    = ds.kemitraan||{};
+  const lg    = ds.lingkungan||{};
+  const dig   = Array.isArray(ds.digital)?ds.digital:[];
+
+  h += '<table class="rppm-tbl">';
+  h += '<tr><td class="rppm-sec-header" colspan="2">DESAIN PEMBELAJARAN</td></tr>';
+  h += '<tr><td class="rppm-lbl">1.&nbsp;Capaian Pembelajaran</td><td>'+fmtM(ds.capaian_pembelajaran||'')+'</td></tr>';
+
+  h += '<tr><td class="rppm-lbl">2.&nbsp;Tujuan Pembelajaran</td><td>';
+  tp.forEach(t=>{
+    const tl=Array.isArray(t.tujuan)?t.tujuan:[];
+    h += '<b><i>Pertemuan '+escHtml(String(t.pertemuan||''))+(t.subbab?' — '+fmt(t.subbab):'')+' :</i></b>';
+    h += '<ul class="rppm-steps">'+tl.map(tj=>'<li>'+fmt(tj)+'</li>').join('')+'</ul>';
+  });
+  if(!tp.length) h += '—';
+  h += '</td></tr>';
+
+  h += '<tr><td class="rppm-lbl">3.&nbsp;Topik Pembelajaran</td><td>'+mkUl(topik)+'</td></tr>';
+  h += '<tr><td class="rppm-lbl">4.&nbsp;Kerangka Pembelajaran</td><td>'
+    + (krgk.length?krgk.map(k=>'<b>'+fmt(k.praktik||'')+':</b> '+fmt(k.uraian||'')).join('<br><br>'):'—')
+    + '</td></tr>';
+  h += '<tr><td class="rppm-lbl">5.&nbsp;Kemitraan Pembelajaran</td><td>'
+    + '<b>Lingkungan Sekolah:</b> '+fmt(km.sekolah||'')+'<br><br>'
+    + '<b>Lingkungan Luar Sekolah:</b> '+fmt(km.luar_sekolah||'')+'<br><br>'
+    + '<b>Orang Tua/Wali:</b> '+fmt(km.orang_tua||'')+'</td></tr>';
+  h += '<tr><td class="rppm-lbl">6.&nbsp;Lingkungan Pembelajaran</td><td>'
+    + '<b>Ruang Fisik:</b> '+fmt(lg.fisik||'')+'<br><br>'
+    + '<b>Ruang Virtual:</b> '+fmt(lg.virtual||'')+'<br><br>'
+    + '<b>Budaya Belajar:</b> '+fmt(lg.budaya||'')+'</td></tr>';
+  h += '<tr><td class="rppm-lbl">7.&nbsp;Pemanfaatan Digital</td><td>'+mkUl(dig)+'</td></tr>';
+  h += '</table>';
+
+  // LANGKAH-LANGKAH
+  h += '<table class="rppm-tbl"><tr><td class="rppm-sec-header" colspan="4">LANGKAH – LANGKAH PEMBELAJARAN</td></tr></table>';
+
+  const ptArr = Array.isArray(d.pertemuan)?d.pertemuan:[];
+  ptArr.forEach((pt,idx)=>{
+    const sObj = lookupSintak(pt.sintak_kode);
+    const kode = sObj.kode;
+    const pb   = pt.pengalaman_belajar||sObj.pengalaman||'—';
+    const ka   = pt.kegiatan_awal||{};
+    const kp   = pt.kegiatan_penutup||{};
+    const inti = Array.isArray(pt.kegiatan_inti)?pt.kegiatan_inti:[];
+
+    h += '<table class="rppm-tbl">';
+    h += `<tr><td colspan="4" class="rppm-pt-title">Pertemuan ${escHtml(String(pt.nomor||idx+1))} (${fmt(pt.alokasi||'')}) : ${fmt(pt.subbab||'')}</td></tr>`;
+
+    h += '<tr><td colspan="4" class="rppm-keg-header">KEGIATAN AWAL ('+fmt(pt.alokasi_awal||'')+')</td></tr>';
+    [['a.&nbsp;Pembukaan',ka.pembukaan],['b.&nbsp;Orientasi Bermakna',ka.orientasi_bermakna],
+     ['c.&nbsp;Apersepsi Kontekstual',ka.apersepsi],['d.&nbsp;Motivasi Menggembirakan',ka.motivasi]
+    ].forEach(([lbl,val])=>{
+      h += `<tr><td class="rppm-sub-lbl" colspan="2" style="width:28%">${lbl}</td><td colspan="2">${fmt(val||'—')}</td></tr>`;
+    });
+
+    h += '<tr><td colspan="4" class="rppm-keg-header">KEGIATAN INTI ('+fmt(pt.alokasi_inti||'')+')</td></tr>';
+    h += '<tr><td class="rppm-inti-header" style="width:18%">Pengalaman Belajar</td>'
+       + '<td class="rppm-inti-header" style="width:16%">Sintak Pembelajaran</td>'
+       + '<td class="rppm-inti-header" style="width:14%">Alokasi</td>'
+       + '<td class="rppm-inti-header">Kegiatan Pembelajaran</td></tr>';
+    h += '<tr><td style="text-align:center;font-weight:bold;vertical-align:middle">'+fmt(pb)+'</td>'
+       + '<td class="rppm-sintak">'+escHtml(kode)+'</td>'
+       + '<td style="text-align:center;vertical-align:middle">'+fmt(pt.alokasi_inti||pt.alokasi||'')+'</td>'
+       + '<td>'+mkUl(inti)+'</td></tr>';
+
+    h += '<tr><td colspan="4" class="rppm-keg-header">KEGIATAN PENUTUP ('+fmt(pt.alokasi_penutup||'')+')</td></tr>';
+    [['a.&nbsp;Umpan Balik Konstruktif',kp.umpan_balik],
+     ['b.&nbsp;Menyimpulkan Pembelajaran',kp.menyimpulkan],
+     ['c.&nbsp;Perencanaan Selanjutnya',kp.rencana_selanjutnya]
+    ].forEach(([lbl,val])=>{
+      h += `<tr><td class="rppm-sub-lbl" colspan="2" style="width:28%">${lbl}</td><td colspan="2">${fmt(val||'—')}</td></tr>`;
+    });
+    h += '</table>';
+  });
+
+  // ASESMEN
+  const as = d.asesmen||{};
+  h += '<table class="rppm-tbl"><tr><td class="rppm-sec-header" colspan="2">ASESMEN</td></tr>';
+  [['Asesmen Diagnostik',as.diagnostik],['Asesmen Formatif',as.formatif],
+   ['Asesmen Sumatif',as.sumatif],['Lembar Observasi Sikap',as.observasi_sikap]
+  ].forEach(([lbl,val])=>{
+    h += `<tr><td class="rppm-lbl" style="width:24%">${escHtml(lbl)}</td><td>${fmtM(val||'—')}</td></tr>`;
+  });
+  h += '</table>';
+
+  // Tanda Tangan
+  const now = new Date();
+  const bln = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][now.getMonth()];
+  const tgl = now.getDate()+' '+bln+' '+now.getFullYear();
+  h += '<table class="rppm-ttd">'
+    + `<tr><td>Mengetahui,</td><td style="text-align:center">……………, ${tgl}</td></tr>`
+    + `<tr><td>Kepala ${escHtml(sekolah)}</td><td style="text-align:center">Guru Mata Pelajaran</td></tr>`
+    + '<tr><td style="height:72px"></td><td></td></tr>'
+    + `<tr><td><b>${escHtml(kepsek)}</b></td><td style="text-align:center"><b>${escHtml(guru)}</b></td></tr>`
+    + `<tr><td>NIP. ……………………………</td><td style="text-align:center">NIP. ${escHtml(nipGuru)}</td></tr>`
+    + '</table>';
+
+  out.innerHTML = h;
+}
+
+// ═══════════════════════════════════════════════════════════
+// EXPORT WORD
+// ═══════════════════════════════════════════════════════════
+function exportWord() {
+  if (!rppmData) { alert('Belum ada RPPM. Generate terlebih dahulu.'); return; }
+  const content  = document.getElementById('rppm-output').innerHTML;
+  const judulBab = (document.getElementById('judul_bab').value||'RPPM').replace(/[^a-zA-Z0-9\s]/g,'').trim().replace(/\s+/g,'-');
+  const css = `body{font-family:'Times New Roman',Times,serif;font-size:12pt;margin:2cm;color:#000}
+table{width:100%;border-collapse:collapse;margin-bottom:10pt}
+td,th{border:1pt solid #000;padding:4pt 8pt;vertical-align:top;font-size:11pt}
+.rppm-sec-header{background:#D6E3BC;font-weight:bold;text-align:center;text-decoration:underline;padding:6pt}
+.rppm-lbl{font-weight:bold;width:22%;vertical-align:top}
+.rppm-keg-header{background:#FDE9D9;font-weight:bold;text-align:center;padding:6pt}
+.rppm-inti-header{background:#D6E3BC;font-weight:bold;text-align:center;font-size:10pt}
+.rppm-sintak{font-weight:bold;text-align:center;background:#FFFDE7;vertical-align:middle}
+.rppm-sub-lbl{font-weight:bold;width:28%;vertical-align:top}
+.rppm-pt-title{font-weight:bold;font-style:italic;text-align:center;background:#EEF2FF}
+.rppm-identitas td,.rppm-ttd td{border:none}
+ul{margin:0;padding-left:14pt}li{margin-bottom:3pt;line-height:1.4}
+.rppm-loading,.spinner{display:none}`;
+  const wordHTML = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="UTF-8"><meta name=ProgId content=Word.Document>
+<style>@page WordSection1{size:21cm 29.7cm;margin:2cm 2.5cm}div.WordSection1{page:WordSection1}${css}</style>
+</head><body><div class="WordSection1">${content}</div></body></html>`;
+  const blob = new Blob(['\ufeff'+wordHTML],{type:'application/msword;charset=utf-8'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href=url; a.download='RPPM-'+judulBab+'.doc';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+
+// ═══════════════════════════════════════════════════════════
+// EXPORT PDF
+// ═══════════════════════════════════════════════════════════
+function exportPDF() {
+  if (!rppmData) { alert('Belum ada RPPM. Generate terlebih dahulu.'); return; }
+  const content  = document.getElementById('rppm-output').innerHTML;
+  const judulBab = document.getElementById('judul_bab').value||'RPPM';
+  const css = `body{font-family:'Times New Roman',Times,serif;font-size:12pt;margin:0;color:#000}
+table{width:100%;border-collapse:collapse;margin-bottom:12px}
+td,th{border:1px solid #000;padding:5px 8px;vertical-align:top;font-size:11pt}
+.rppm-sec-header{background:#D6E3BC!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-weight:bold;text-align:center;text-decoration:underline}
+.rppm-lbl{font-weight:bold;width:22%;vertical-align:top}
+.rppm-keg-header{background:#FDE9D9!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-weight:bold;text-align:center}
+.rppm-inti-header{background:#D6E3BC!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-weight:bold;text-align:center;font-size:10pt}
+.rppm-sintak{font-weight:bold;text-align:center;background:#fffde7!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;vertical-align:middle}
+.rppm-sub-lbl{font-weight:bold;width:28%;vertical-align:top}
+.rppm-pt-title{font-weight:bold;font-style:italic;text-align:center;background:#EEF2FF!important;print-color-adjust:exact}
+.rppm-identitas td,.rppm-ttd td{border:none}
+ul{margin:0;padding-left:14px}li{margin-bottom:3px}
+.rppm-loading,.spinner{display:none}
+@page{size:A4;margin:2cm 2.5cm}`;
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>RPPM - ${escHtml(judulBab)}</title><style>${css}</style></head><body>${content}</body></html>`;
+  const blob = new Blob([html],{type:'text/html;charset=utf-8'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href=url; a.target='_blank'; a.rel='noopener';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  setTimeout(()=>alert('Halaman RPPM terbuka di tab baru.\n\nUntuk menyimpan PDF:\n• Tekan Ctrl+P (Windows) atau ⌘+P (Mac)\n• Pilih "Save as PDF"\n• Klik Simpan'),800);
+}
+
+// ═══════════════════════════════════════════════════════════
+// SALIN TEKS
+// ═══════════════════════════════════════════════════════════
+function salinTeks() {
+  if (!rppmData) { alert('Belum ada RPPM untuk disalin.'); return; }
+  const el = document.getElementById('rppm-output');
+  const tx = el.innerText||el.textContent||'';
+  navigator.clipboard.writeText(tx)
+    .then(()=>alert('✅ Teks RPPM berhasil disalin ke clipboard!'))
+    .catch(()=>{
+      const r=document.createRange(); r.selectNode(el);
+      window.getSelection().removeAllRanges(); window.getSelection().addRange(r);
+      document.execCommand('copy'); window.getSelection().removeAllRanges();
+      alert('✅ Teks RPPM berhasil disalin!');
+    });
+}
+
+function resetAll() {
+  if (rppmData&&!confirm('Buat RPPM baru? Tampilan akan direset (data tersimpan tetap ada).')) return;
+  switchTab('form'); rppmData=null;
+  document.getElementById('rppm-output').innerHTML='<div class="rppm-loading"><span class="spinner"></span>Isi form lalu tekan <strong>⚡ Generate RPPM</strong>.</div>';
+  document.getElementById('status-msg').textContent='';
+  const info=document.getElementById('rppm-save-info');
+  if(info) info.style.display='none';
+}
+
+// ═══════════════════════════════════════════════════════════
+// LOCAL STORAGE
+// ═══════════════════════════════════════════════════════════
+const LS_DATA='rppm_data_v2';
+const LS_META='rppm_meta_v2';
+const LS_HTML='rppm_html_v2';
+
+function simpanRPPMLokal(data,meta,html) {
+  try {
+    localStorage.setItem(LS_DATA,JSON.stringify(data));
+    localStorage.setItem(LS_META,JSON.stringify(meta));
+    localStorage.setItem(LS_HTML,html);
+    const info=document.getElementById('rppm-save-info');
+    if(info){
+      const now=new Date();
+      info.style.display='block';
+      info.innerHTML='💾 RPPM tersimpan otomatis pada '
+        +now.toLocaleDateString('id-ID')+' pukul '
+        +now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})
+        +'. Dapat dimuat kembali kapan saja meski offline.';
+    }
+  } catch(e){ console.warn('localStorage penuh:',e.message); }
+}
+
+function muatRPPMTersimpan() {
+  try {
+    const dataStr=localStorage.getItem(LS_DATA);
+    const metaStr=localStorage.getItem(LS_META);
+    const html   =localStorage.getItem(LS_HTML);
+    if(!dataStr||!html){ alert('Tidak ada RPPM tersimpan.\nGenerate RPPM terlebih dahulu.'); return; }
+    rppmData=JSON.parse(dataStr);
+    const meta=JSON.parse(metaStr||'{}');
+    switchTab('hasil');
+    document.getElementById('rppm-output').innerHTML=html;
+    const info=document.getElementById('rppm-save-info');
+    if(info) info.style.display='block';
+    if(meta.mapel)   document.getElementById('mapel').value=meta.mapel;
+    if(meta.sekolah) document.getElementById('nama_sekolah').value=meta.sekolah;
+    if(meta.kelas)   document.getElementById('kelas').value=meta.kelas;
+    if(meta.sem)     document.getElementById('semester').value=meta.sem;
+    if(meta.tahun)   document.getElementById('tahun').value=meta.tahun;
+    if(meta.guru)    document.getElementById('guru').value=meta.guru;
+    if(meta.kepsek)  document.getElementById('kepsek').value=meta.kepsek;
+    if(meta.judul)   document.getElementById('judul_bab').value=meta.judul;
+    if(meta.nipGuru) document.getElementById('nip_guru').value=meta.nipGuru;
+  } catch(e){ alert('Gagal memuat: '+e.message); }
+}
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', ()=>{
+  document.getElementById('mapel').addEventListener('change', function(){
+    const sintak=getSintak(this.value);
+    pts=pts.map((p,i)=>({sub:sintak[i%5]?.pengalaman||p.sub, s:sintak[i%5]?.id||p.s}));
+    syncAlokasi();
+  });
+  document.getElementById('jumlah_pertemuan').addEventListener('change',syncAlokasi);
+  document.getElementById('jp_per_pertemuan').addEventListener('change',syncAlokasi);
+  document.getElementById('menit_jp').addEventListener('change',syncAlokasi);
+  syncAlokasi();
+
+  // Cek RPPM tersimpan
+  try {
+    if(localStorage.getItem(LS_HTML)){
+      const info=document.getElementById('rppm-save-info');
+      if(info){
+        info.style.display='block';
+        info.innerHTML='💾 Ada RPPM tersimpan. Klik <b>📂 Muat Tersimpan</b> untuk membuka.';
+      }
+    }
+  } catch(e){}
+});
+</script>
+</body>
+</html>
